@@ -1,0 +1,159 @@
+# Ejemplo de configuración de tests para API
+# Archivo: tests_example.yaml
+
+base_url: https://jsonplaceholder.typicode.com
+
+# Configuración global de autenticación (opcional)
+# auth:
+#   type: bearer
+#   token: "tu-token-aqui"
+
+tests:
+  # Test GET básico
+  - name: "Obtener todos los posts"
+    endpoint: /posts
+    method: GET
+    expected_status: 200
+    description: "Verifica que se puedan obtener todos los posts"
+    tags:
+      - posts
+      - read
+
+  # Test GET con parámetros de query
+  - name: "Obtener posts de usuario 1"
+    endpoint: /posts
+    method: GET
+    params:
+      userId: 1
+    expected_status: 200
+    description: "Filtra posts por userId"
+    tags:
+      - posts
+      - filter
+
+  # Test GET específico con validación de respuesta
+  - name: "Obtener post por ID"
+    endpoint: /posts/1
+    method: GET
+    expected_status: 200
+    expected_response:
+      id: 1
+      userId: 1
+    description: "Verifica que el post 1 existe y tiene los campos correctos"
+
+  # Test GET con validación de esquema JSON
+  - name: "Validar esquema de usuario"
+    endpoint: /users/1
+    method: GET
+    expected_status: 200
+    expected_schema:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - address
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+    tags:
+      - users
+      - schema
+
+  # Test POST - Crear recurso
+  - name: "Crear nuevo post"
+    endpoint: /posts
+    method: POST
+    body:
+      title: "Título del nuevo post"
+      body: "Contenido del post de prueba"
+      userId: 1
+    expected_status: 201
+    expected_response:
+      title: "Título del nuevo post"
+    description: "Crea un nuevo post y verifica la respuesta"
+    tags:
+      - posts
+      - create
+
+  # Test PUT - Actualizar recurso
+  - name: "Actualizar post existente"
+    endpoint: /posts/1
+    method: PUT
+    body:
+      id: 1
+      title: "Título actualizado"
+      body: "Contenido actualizado"
+      userId: 1
+    expected_status: 200
+    expected_response:
+      id: 1
+      title: "Título actualizado"
+    tags:
+      - posts
+      - update
+
+  # Test PATCH - Actualización parcial
+  - name: "Actualización parcial de post"
+    endpoint: /posts/1
+    method: PATCH
+    body:
+      title: "Solo actualizar título"
+    expected_status: 200
+    tags:
+      - posts
+      - update
+
+  # Test DELETE
+  - name: "Eliminar post"
+    endpoint: /posts/1
+    method: DELETE
+    expected_status: 200
+    tags:
+      - posts
+      - delete
+
+  # Test con timeout personalizado
+  - name: "Test con timeout corto"
+    endpoint: /posts
+    method: GET
+    expected_status: 200
+    timeout: 5.0
+    retries: 2
+
+  # Test de error esperado (404)
+  - name: "Test recurso no existente"
+    endpoint: /posts/99999
+    method: GET
+    expected_status: 404
+    description: "Verifica que un recurso inexistente retorna 404"
+
+  # Test de comentarios
+  - name: "Obtener comentarios de post"
+    endpoint: /posts/1/comments
+    method: GET
+    expected_status: 200
+    description: "Obtiene los comentarios de un post específico"
+    tags:
+      - comments
+      - read
+
+  # Test con headers personalizados
+  - name: "Test con headers custom"
+    endpoint: /posts
+    method: GET
+    headers:
+      Accept: application/json
+      X-Custom-Header: test-value
+    expected_status: 200
